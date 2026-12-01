@@ -1,0 +1,53 @@
+:root {
+  --echo-safe-top: max(12px, env(safe-area-inset-top));
+  --echo-safe-bottom: max(12px, env(safe-area-inset-bottom));
+  --echo-safe-left: max(12px, env(safe-area-inset-left));
+  --echo-safe-right: max(12px, env(safe-area-inset-right));
+}
+
+[data-dsh-go] #public-site-loader .public-site-loader__hud {
+  inset-block-start: calc(var(--echo-safe-top) + 36px);
+}
+[data-dsh-go] #public-site-loader .public-site-loader__brand {
+  top: calc(var(--echo-safe-top) + 53px);
+}
+#public-site-loader .public-site-loader__controls {
+  bottom: var(--echo-safe-bottom);
+  left: var(--echo-safe-left);
+  right: var(--echo-safe-right);
+}
+#public-site-loader :is(.public-site-loader__sound, .public-site-loader__skip, .echo-repair__skip, .echo-repair__continue),
+.echo-preview-complete button {
+  min-height: 44px;
+}
+#public-site-loader .public-site-loader__sound { min-width: 44px; }
+#public-site-loader .echo-repair__track { min-height: 44px; touch-action: none; }
+.echo-repair .echo-repair__seeds button { min-height: 50px; }
+
+@media (max-width: 600px) {
+  .public-site-loader__hud { inset-inline: var(--echo-safe-left) var(--echo-safe-right); }
+  #public-site-loader .public-site-loader__brand { left: var(--echo-safe-left); }
+  .echo-repair .echo-repair__seeds button {
+    width: 30%;
+    min-width: 0;
+    padding: 5px 2px;
+    letter-spacing: 0;
+  }
+  .echo-repair .echo-repair__seeds button small {
+    max-width: 9em;
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+  .public-site-loader:is([data-phase="breach"], [data-phase="correction"]) .public-site-loader__breach {
+    left: var(--echo-safe-left) !important;
+    width: min(75vw, 310px) !important;
+    padding: 11px 12px 10px;
+  }
+}
+
+@media (max-height: 410px) {
+  [data-dsh-go] #public-site-loader .public-site-loader__hud { inset-block-start: var(--echo-safe-top); }
+  [data-dsh-go] #public-site-loader .public-site-loader__hud-top { padding-inline-end: 48px; }
+  [data-dsh-go] #public-site-loader .public-site-loader__brand { top: calc(var(--echo-safe-top) + 21px); }
+  .echo-repair .echo-repair__seeds button small { display: none; }
+}

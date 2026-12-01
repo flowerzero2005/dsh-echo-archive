@@ -1,0 +1,22 @@
+{
+  "name": "dsh-go-echo-archive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DSH Go 应用内的回声档案开场与三种动态工作台。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": ["lib", "web", "server.mjs", "cordis.patch.yml", "README.md"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web" }
+  },
+  "engines": { "dsh": ">=0.2.2-rc.1 <0.3.0-0" },
+  "scripts": {
+    "check": "node --check lib/index.js && node --check lib/client.js && node --check server.mjs && node --check web/loader.js && node --check web/repair.js"
+  }
+}

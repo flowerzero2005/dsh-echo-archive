@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DSH 智能中枢 · 回声档案</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="description" content="DSH 智能中枢启动：接续会话、恢复模型路由，选择你的工作台。">
+    <meta name="theme-color" content="#030508" id="themeColor" />
+    <link rel="icon" href="/relay-mark.svg" type="image/svg+xml">
+    <style>
+      #public-site-loader { position: fixed; inset: 0; z-index: 9999; background: #030508; }
+      #public-site-loader .public-site-loader__start-gate { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; background: #030508; }
+      #public-site-loader .public-site-loader__start { display: grid; gap: 9px; min-width: 168px; padding: 16px 24px; border: 1px solid #45666e; color: #b4d1d8; background: transparent; font: 600 17px/1 Consolas, monospace; letter-spacing: .22em; cursor: pointer; opacity: 0; }
+      #public-site-loader .public-site-loader__start i { color: #688389; font: 9px/1.2 Consolas, monospace; letter-spacing: .1em; }
+    </style>
+  <meta name="echo-archive-version" content="1.0.0">
+  <meta name="echo-archive-workbenches" content="4">
+<link rel="stylesheet" href="/loader.css">
+<link rel="stylesheet" href="/v9.css">
+<link rel="stylesheet" href="/v10.css">
+<link rel="stylesheet" href="/v11.css">
+<link rel="stylesheet" href="/v12.css">
+<link rel="stylesheet" href="/workbench.css">
+<link rel="stylesheet" href="/launch.css">
+<link rel="stylesheet" href="/go.css">
+</head>
+  <body class="font-sans">
+    <div id="app"></div>
+    <div
+      id="public-site-loader"
+      class="public-site-loader"
+      role="status"
+      aria-live="polite"
+      data-phase="blackout"
+      data-panel="startup"
+      style="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#000;color:#e8f1f4;font:14px/1.6 system-ui,sans-serif"
+    >
+      <div class="public-site-loader__start-gate">
+        <canvas class="echo-launch__sky" aria-hidden="true"></canvas>
+        <div class="echo-launch__shutters" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="echo-launch">
+          <span class="echo-launch__name">DSH 智能中枢</span>
+          <button class="public-site-loader__start" type="button" aria-describedby="gate-sub">
+            <span class="echo-launch__ring" aria-hidden="true"></span>
+            <span class="echo-launch__orb" aria-hidden="true"></span>
+            <span class="echo-launch__label">启动中枢</span>
+          </button>
+          <i id="gate-sub">接续本机会话</i>
+        </div>
+      </div>
+      <script>if (new URLSearchParams(location.search).get('host') === 'dshgo') document.documentElement.dataset.dshGo = ''</script>
+      <canvas class="public-site-loader__start-flash" aria-hidden="true"></canvas>
+      <canvas class="public-site-loader__field" aria-hidden="true"></canvas>
+      <div class="public-site-loader__vignette" aria-hidden="true"></div>
+      <div class="public-site-loader__void-space" aria-hidden="true">
+        <div class="public-site-loader__cosmos">
+          <div class="public-site-loader__starfield"></div>
+          <div class="public-site-loader__clock-orbit"></div>
+          <div class="public-site-loader__singularity"></div>
+          <div class="public-site-loader__stellar-bloom"></div>
+          <div class="public-site-loader__cosmic-wave"></div>
+          <div class="public-site-loader__cosmic-wave public-site-loader__cosmic-wave--echo"></div>
+        </div>
+        <i class="public-site-loader__void-frame public-site-loader__void-frame--one"></i>
+        <i class="public-site-loader__void-frame public-site-loader__void-frame--two"></i>
+        <i class="public-site-loader__void-frame public-site-loader__void-frame--three"></i>
+        <i class="public-site-loader__void-corner public-site-loader__void-corner--one"></i>
+        <i class="public-site-loader__void-corner public-site-loader__void-corner--two"></i>
+        <i class="public-site-loader__void-corner public-site-loader__void-corner--three"></i>
+        <i class="public-site-loader__void-corner public-site-loader__void-corner--four"></i>
+        <span class="public-site-loader__void-coordinate">会话坐标缺失 / DSH 接续锚点待恢复</span>
+      </div>
+      <section id="echo-repair" class="echo-repair" data-state="idle" aria-label="修复回程信号" hidden>
+        <svg class="echo-repair__errors" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="echo-repair__intro">
+          <span>DSH 接续锚点 / 信号修复</span>
+          <h2>把断开的会话信号<br>接回 DSH 中枢。</h2>
+          <p id="echo-repair-hint">拖住信号端向右连接。越接近锚点，DSH 会话越接近恢复。</p>
+          <p id="echo-repair-meta" class="echo-repair__meta" style="margin:10px 0 0;font:11px/1.7 ui-monospace,Consolas,monospace;letter-spacing:.06em;opacity:.72"></p>
+        </div>
+        <div id="echo-repair-track" class="echo-repair__track" role="slider" tabindex="0" aria-label="拖动信号连接回程锚点" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="echo-repair__baseline"></div>
+          <div class="echo-repair__wire"></div>
+          <svg class="echo-repair__interference" viewBox="0 -90 1000 180" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="echo-repair__lock-pulse" aria-hidden="true"></div>
+          <div class="echo-repair__handle"></div>
+          <div class="echo-repair__target"><i></i></div>
+        </div>
+        <div class="echo-repair__readout"><span id="echo-repair-progress">00 / 100</span><span>拖动信号线，或按住回车 / 空格</span></div>
+        <p class="echo-repair__locked" role="status"></p>
+        <button id="echo-repair-skip" class="echo-repair__skip" type="button">直接接续 →</button>
+        <svg class="echo-repair__roots" viewBox="0 0 1000 2000" preserveAspectRatio="none" aria-hidden="true">
+          <path class="echo-repair__root echo-repair__root--trunk" pathLength="1" d="M500 355 V612 Q500 644 482 662 L456 689 Q438 707 438 737 V945 Q438 969 455 986 L483 1014 Q500 1031 500 1055 V1280" />
+          <path class="echo-repair__root echo-repair__root--left" pathLength="1" d="M500 1280 L461 1324 Q442 1343 416 1343 H336 Q313 1343 295 1364 L205 1462 Q188 1480 188 1505 V1724" />
+          <path class="echo-repair__root echo-repair__root--center" pathLength="1" d="M500 1280 V1724" />
+          <path class="echo-repair__root echo-repair__root--right" pathLength="1" d="M500 1280 L539 1324 Q558 1343 584 1343 H664 Q687 1343 705 1364 L795 1462 Q812 1480 812 1505 V1724" />
+          <g class="echo-repair__tree-nodes">
+            <circle cx="500" cy="578" r="6" /><circle cx="438" cy="906" r="6" />
+            <circle cx="500" cy="1280" r="8" /><circle cx="336" cy="1343" r="4" />
+            <circle cx="500" cy="1512" r="4" /><circle cx="664" cy="1343" r="4" />
+          </g>
+          <circle class="echo-repair__tree-source" cx="500" cy="355" r="10" />
+        </svg>
+        <div class="echo-repair__seeds" aria-label="选择身份" inert>
+          <button type="button" data-role="listener" data-label="观测员" aria-pressed="false"><i aria-hidden="true"></i><strong>观测员</strong><small>守住会话回声 · 简明工作台</small></button>
+          <button type="button" data-role="navigator" data-label="领航员" aria-pressed="false"><i aria-hidden="true"></i><strong>领航员</strong><small>校准返航路径 · 航图工作台</small></button>
+          <button type="button" data-role="weaver" data-label="构筑员" aria-pressed="false"><i aria-hidden="true"></i><strong>构筑员</strong><small>重组中继节点 · 工具工作台</small></button>
+        </div>
+        <button id="echo-identity-continue" class="echo-repair__continue" type="button" disabled>选择身份以继续 →</button>
+      </section>
+      <div class="public-site-loader__clock-face" aria-hidden="true">
+        <svg class="echo-clock__scale" viewBox="0 0 240 240">
+          <circle class="echo-clock__outer" cx="120" cy="120" r="117"/>
+          <circle class="echo-clock__scale-track" cx="120" cy="120" r="111"/>
+          <circle class="echo-clock__scale-draw" pathLength="1" cx="120" cy="120" r="111"/>
+          <path class="echo-clock__rivet" d="M120 0V10M240 120H230M120 240V230M0 120H10"/>
+          <circle class="echo-clock__index" cx="120" cy="120" r="97"/>
+          <path class="echo-clock__index-window" d="M74 167v20h92v-20"/>
+        </svg>
+        <span class="public-site-loader__clock-hour">24</span>
+        <span class="public-site-loader__clock-quarter public-site-loader__clock-quarter--right">06</span>
+        <span class="public-site-loader__clock-quarter public-site-loader__clock-quarter--bottom">12</span>
+        <span class="public-site-loader__clock-quarter public-site-loader__clock-quarter--left">18</span>
+        <i class="public-site-loader__clock-hand public-site-loader__clock-hand--hour"></i>
+        <i class="public-site-loader__clock-hand public-site-loader__clock-hand--minute"></i>
+        <i class="public-site-loader__clock-hand public-site-loader__clock-hand--second"></i>
+        <i class="public-site-loader__clock-pin"></i>
+        <span class="echo-clock__caption">跨日校准</span>
+        <span class="echo-clock__readout">24:00</span>
+      </div>
+      <div class="echo-time-index" aria-hidden="true"><i></i><span>跨日同步 / 24:00</span></div>
+      <div class="public-site-loader__alert-vignette" aria-hidden="true"></div>
+      <div class="public-site-loader__reconstruction" aria-hidden="true"><span>DSH 中枢 · 跨日同步临界点</span><b>24:00</b><strong>会话上下文写入接续网</strong><small>模型路由与昨日记录必须在此刻完成交接</small></div>
+      <div class="public-site-loader__error-field" aria-hidden="true"></div>
+      <svg class="public-site-loader__cracks" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <g class="public-site-loader__glass-facets">
+          <polygon points="500,300 375,0 0,0 0,168 211,218 369,284" />
+          <polygon points="500,300 589,0 1000,0 1000,168 737,56 539,167" />
+          <polygon points="500,300 0,168 0,600 221,600 370,435 493,324" />
+          <polygon points="500,300 1000,168 1000,600 874,600 682,432 560,319" />
+          <polygon points="500,300 369,284 493,324 560,319 539,167" />
+        </g>
+        <path d="M500 300 476 263 485 224 455 191 462 151 423 119 430 78 392 43 399 0" />
+        <path d="M500 300 530 263 516 224 548 191 539 151 579 119 570 78 608 43 600 0" />
+        <path d="M500 300 462 322 429 357 384 370 350 410 306 425 274 467 226 480 194 526 146 539 112 580 70 600" />
+        <path d="M500 300 538 322 575 354 618 362 654 399 700 407 735 446 784 455 821 493 868 503 907 544 955 551 1000 590" />
+      </svg>
+      <svg class="public-site-loader__glass-shards" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <polygon style="--drift-x:-40vw;--drift-y:-34vh;--drift-turn:-18deg;--drift-delay:0ms" points="0,0 407,0 500,300 230,246 0,193" />
+        <polygon style="--drift-x:36vw;--drift-y:-32vh;--drift-turn:16deg;--drift-delay:100ms" points="407,0 1000,0 1000,213 749,233 500,300" />
+        <polygon style="--drift-x:43vw;--drift-y:29vh;--drift-turn:23deg;--drift-delay:170ms" points="1000,213 1000,600 713,600 750,426 500,300" />
+        <polygon style="--drift-x:8vw;--drift-y:44vh;--drift-turn:-15deg;--drift-delay:50ms" points="713,600 287,600 500,300 750,426" />
+        <polygon style="--drift-x:-37vw;--drift-y:35vh;--drift-turn:20deg;--drift-delay:190ms" points="287,600 0,600 0,400 249,419 500,300" />
+        <polygon style="--drift-x:-45vw;--drift-y:3vh;--drift-turn:-21deg;--drift-delay:110ms" points="0,400 0,193 230,246 249,419 500,300" />
+      </svg>
+      <div class="public-site-loader__noise" aria-hidden="true"></div>
+      <div class="public-site-loader__sweep" aria-hidden="true"></div>
+      <div class="public-site-loader__frame-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="public-site-loader__opening-static" aria-hidden="true"></div>
+
+      <div class="public-site-loader__seal-stage" aria-hidden="true">
+        <svg class="public-site-loader__seal" viewBox="0 0 280 266">
+          <defs>
+            <g id="relay-mark-art">
+              <path d="M68 130 A72 72 0 0 1 130 61" fill="none" stroke="#9fd8e8" stroke-width="3" stroke-linecap="round"/>
+              <path d="M151 61 A72 72 0 0 1 211 123" fill="none" stroke="#9fd8e8" stroke-width="3" stroke-linecap="round"/>
+              <path d="M207 146 A72 72 0 0 1 123 204" fill="none" stroke="#9fd8e8" stroke-width="3" stroke-linecap="round"/>
+              <path d="M111 198 A72 72 0 0 1 69 153" fill="none" stroke="#9fd8e8" stroke-width="1.4" opacity=".48"/>
+              <path d="M140 31 V91 L159 119 L130 148 L140 235" fill="none" stroke="#1685c8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M84 174 L115 145 M191 181 L162 149" fill="none" stroke="#9fd8e8" stroke-width="1.5" opacity=".7"/>
+              <circle cx="140" cy="31" r="4" fill="#1685c8"/>
+              <circle cx="84" cy="174" r="4" fill="#9fd8e8"/>
+              <circle cx="191" cy="181" r="4" fill="#9fd8e8"/>
+              <circle cx="140" cy="133" r="9" fill="#07141d" stroke="#9fd8e8" stroke-width="2"/>
+            </g>
+          </defs>
+          <g class="public-site-loader__seal-nodes"></g>
+          <g class="public-site-loader__shards"></g>
+          <g class="public-site-loader__seal-arrows"></g>
+        </svg>
+      </div>
+
+      <header class="public-site-loader__brand" aria-label="DSH 智能中枢 · 回声档案">
+        <span class="public-site-loader__brand-mark" aria-hidden="true">◌</span>
+        <span class="public-site-loader__brand-rule"></span>
+        <span class="public-site-loader__brand-name">DSH 智能中枢 · 回声档案</span>
+        <span class="public-site-loader__brand-motto">会话接续 · 模型协同 · 由你继续<br />回声档案 / 本机节点</span>
+      </header>
+
+      <div class="public-site-loader__hud" aria-hidden="true">
+        <div class="public-site-loader__hud-top"><span>DSH 本机节点 / 智能中枢</span><span class="public-site-loader__clock">本地时间 <b>--:--:--</b></span></div>
+        <div class="public-site-loader__readout"><span>会话回声信号</span><b class="public-site-loader__signal">待连接</b></div>
+        <div class="public-site-loader__hud-bottom"><span>模型路由 / 待校验</span><span>会话接续窗口已开启</span></div>
+      </div>
+
+      <section class="public-site-loader__opening" aria-live="polite" aria-label="DSH 智能中枢启动状态">
+        <p class="public-site-loader__opening-kicker">DSH 智能中枢 // 本机会话节点</p>
+        <h1 class="public-site-loader__opening-line" data-opening-line="data"></h1>
+        <p class="public-site-loader__opening-line public-site-loader__opening-line--site" data-opening-line="site"></p>
+        <div class="public-site-loader__opening-progress"><i></i></div>
+        <div class="public-site-loader__opening-readout"><span class="public-site-loader__opening-readout-label">模型与会话索引载入</span><b>00%</b></div>
+        <p class="public-site-loader__opening-welcome" data-opening-line="welcome"></p>
+      </section>
+
+      <main class="public-site-loader__console">
+        <div class="public-site-loader__boot-copy">
+          <p class="public-site-loader__eyebrow">DSH 本机智能中枢 / 启动自检</p>
+          <p class="public-site-loader__boot-line"><i></i><span class="public-site-loader__typed" style="--type-steps: 20">读取会话记忆索引</span> <span class="public-site-loader__typed-status" data-final-status="已索引">索引中</span></p>
+          <p class="public-site-loader__boot-line"><i></i><span class="public-site-loader__typed" style="--type-steps: 20">载入模型路由表</span> <span class="public-site-loader__typed-status" data-final-status="已就绪">载入中</span></p>
+          <p class="public-site-loader__boot-line"><i></i><span class="public-site-loader__typed" style="--type-steps: 20">校验跨日同步锚点</span> <span class="public-site-loader__typed-status" data-final-status="待确认">校验中</span></p>
+        </div>
+        <section class="public-site-loader__identity" aria-label="待确认的 DSH 会话记录">
+          <p class="public-site-loader__eyebrow">待解析会话回声 / 来源待确认</p>
+          <div class="public-site-loader__designation"><span class="public-site-loader__designation-prefix">DSH-</span><span class="public-site-loader__digits" aria-label="尚未解码的记录编号"><i><span class="public-site-loader__digit-reel"></span></i><i><span class="public-site-loader__digit-reel"></span></i><i><span class="public-site-loader__digit-reel"></span></i><i><span class="public-site-loader__digit-reel"></span></i></span></div>
+          <p class="public-site-loader__record-note"><strong>记录编号仍是乱码</strong><span>中继网尚未完成同步校验</span></p>
+        </section>
+        <section class="public-site-loader__containment" aria-label="DSH 会话接续状态">
+          <div class="public-site-loader__section-heading"><span>会话迁航 <i>脱离轨道与接续中继</i></span><span>地球 → 接续锚点</span></div>
+          <div class="public-site-loader__progress"><span></span><i class="route-impact" aria-hidden="true"></i><i class="route-node route-node--earth"></i><i class="route-node route-node--one"></i><i class="route-node route-node--two"></i><i class="route-node route-node--anchor"></i></div>
+          <div class="public-site-loader__containment-meta"><span>会话接续 <i>模型路由同步</i></span><b>0%</b><span>跨日写入窗口 <i>24:00</i></span></div>
+          <p class="public-site-loader__containment-status">会话路径正在写入接续网 <span>模型路由与记忆索引等待交接</span></p>
+        </section>
+        <section class="public-site-loader__breach" aria-label="会话记录断裂警告">
+          <p class="public-site-loader__breach-tag">DSH 中继故障 / 会话上下文断裂</p>
+          <div class="public-site-loader__breach-level"><span>记录状态 <i>完整性校验</i></span><b><span class="public-site-loader__danger-left">失</span><span class="public-site-loader__danger-right">联</span><small>断点</small></b></div>
+          <p class="public-site-loader__breach-copy">记录校验失败 · 上下文正在瓦解<br /><i>航线信号已被故障缺口截断</i></p>
+          <div class="public-site-loader__warning"><span>⚠</span><b>中继信号坍缩 <i>会话连接中断</i></b><i>回程路径失去连续性</i></div>
+        </section>
+        <section class="public-site-loader__correction" aria-label="DSH 会话信号已修复">
+          <div class="public-site-loader__restoration-signal" aria-hidden="true">
+            <span class="public-site-loader__restoration-spark" style="--from-x:-115px;--from-y:-86px;--spark-delay:0ms"></span>
+            <span class="public-site-loader__restoration-spark" style="--from-x:96px;--from-y:-101px;--spark-delay:180ms"></span>
+            <span class="public-site-loader__restoration-spark" style="--from-x:-155px;--from-y:18px;--spark-delay:330ms"></span>
+            <span class="public-site-loader__restoration-spark" style="--from-x:148px;--from-y:46px;--spark-delay:90ms"></span>
+            <span class="public-site-loader__restoration-spark" style="--from-x:-74px;--from-y:117px;--spark-delay:430ms"></span>
+            <span class="public-site-loader__restoration-spark" style="--from-x:55px;--from-y:132px;--spark-delay:260ms"></span>
+            <span class="public-site-loader__restoration-spark" style="--from-x:-31px;--from-y:-141px;--spark-delay:550ms"></span>
+            <span class="public-site-loader__restoration-spark" style="--from-x:171px;--from-y:-42px;--spark-delay:380ms"></span>
+            <span class="public-site-loader__restoration-ripple"></span>
+            <span class="public-site-loader__restoration-ripple public-site-loader__restoration-ripple--outer"></span>
+            <div class="public-site-loader__restoration-logo"><img class="public-site-loader__void-mark" src="/relay-mark.svg" alt="" width="44" height="44"></div>
+          </div>
+          <div class="public-site-loader__void-stamp" aria-hidden="true"><b>DSH 中枢 · 接续协议恢复</b><small>24:00 / 会话与模型路由已重连 · 工作台待确认</small><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="public-site-loader__restoration-copy" aria-live="polite">
+            <p data-restoration-line="one"></p>
+            <p data-restoration-line="two"></p>
+          </div>
+          <div class="public-site-loader__safe-result">
+            <p class="public-site-loader__correction-label">会话修复 / 接续路径重建</p>
+            <b><span class="public-site-loader__safe-word" aria-label="DSH"><i aria-hidden="true">D</i><i aria-hidden="true">S</i><i aria-hidden="true">H</i></span><small>智能中枢 / 会话信号已恢复</small></b>
+            <p>记录待解码 · 工作台身份待确认</p>
+          </div>
+        </section>
+        <section class="public-site-loader__authorization" aria-label="DSH 工作台进入确认">
+          <p class="public-site-loader__eyebrow">DSH 中枢进入确认 // 步骤 <span class="public-site-loader__authorization-step">01</span> / 02</p>
+          <h1><span class="public-site-loader__authorization-title">确认进入工作台</span></h1>
+          <p class="public-site-loader__authorization-lead"><span class="public-site-loader__auth-copy-main">请阅读连接说明</span><small class="public-site-loader__auth-copy-cn">阅读连接可能带来的变化，再决定是否接续这条记录。</small></p>
+          <section class="public-site-loader__risk-document" tabindex="0" aria-label="DSH 接续说明">
+            <div class="public-site-loader__risk-heading"><span class="public-site-loader__risk-heading-en">DSH 中枢 / 连接说明</span><span class="public-site-loader__risk-heading-cn">进入工作台前确认</span></div>
+            <p><span class="public-site-loader__risk-copy-en"></span><small class="public-site-loader__risk-copy-cn"></small></p>
+            <p><span class="public-site-loader__risk-copy-en"></span><small class="public-site-loader__risk-copy-cn"></small></p>
+            <p><span class="public-site-loader__risk-copy-en"></span><small class="public-site-loader__risk-copy-cn"></small></p>
+          </section>
+          <p class="public-site-loader__risk-scroll-hint"><span>请阅读至说明底部</span><i>之后可以继续进入工作台</i></p>
+          <p class="public-site-loader__identity-copy"><span class="public-site-loader__auth-copy-main">进入路径已确认。</span><small class="public-site-loader__auth-copy-cn">工作台布局将按所选身份切换。</small></p>
+          <p class="public-site-loader__identity-copy"><span class="public-site-loader__auth-copy-main">会话与模型入口准备就绪。</span><small class="public-site-loader__auth-copy-cn">确认后返回 DSH，继续原有会话。</small></p>
+          <button class="public-site-loader__authenticate" type="button" disabled>确认并继续 <span>↗</span></button>
+          <p class="public-site-loader__authorization-foot">回程路径 / 身份 / DSH 工作台</p>
+        </section>
+        <section class="public-site-loader__result" aria-live="assertive"></section>
+      </main>
+
+      <div class="public-site-loader__transition-shards" aria-hidden="true"></div>
+      <div class="public-site-loader__collapse" aria-hidden="true"></div>
+      <div class="public-site-loader__why-flash" aria-hidden="true">来源：本机节点<br><small>发送时间：尚未发生</small></div>
+      <div class="public-site-loader__bite-veil" aria-hidden="true"></div>
+      <div class="public-site-loader__white-wash" aria-hidden="true"></div>
+      <svg class="public-site-loader__shadow-maw" viewBox="44 0 912 600" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <path id="maw-upper-jaw" d="M64 154 C82 153 89 157 100 188 Q116 149 138 160 L160 242 Q176 165 200 170 L227 222 Q243 168 267 172 L294 234 Q313 173 340 177 L365 220 Q387 175 410 181 L435 212 Q466 178 500 216 Q534 178 565 212 L590 181 Q613 175 635 220 L660 177 Q687 173 706 234 L733 172 Q757 168 773 222 L800 170 Q824 165 840 242 L862 160 Q884 149 900 188 C911 157 918 153 936 154 L936 50 Q500 70 64 50Z" />
+          <path id="maw-upper-edge" d="M64 154 C82 153 89 157 100 188 Q116 149 138 160 L160 242 Q176 165 200 170 L227 222 Q243 168 267 172 L294 234 Q313 173 340 177 L365 220 Q387 175 410 181 L435 212 Q466 178 500 216 Q534 178 565 212 L590 181 Q613 175 635 220 L660 177 Q687 173 706 234 L733 172 Q757 168 773 222 L800 170 Q824 165 840 242 L862 160 Q884 149 900 188 C911 157 918 153 936 154" />
+          <path id="maw-fang-faces" d="M138 160 Q158 164 178 167 Q165 190 160 242 Q151 192 138 160Z M267 172 Q291 176 315 177 Q300 198 294 234 Q285 198 267 172Z M660 177 Q684 176 706 172 Q718 196 706 234 Q699 199 683 181Z M822 167 Q842 164 862 160 Q849 190 840 242 Q835 190 822 167Z" />
+          <clipPath id="maw-surface"><use href="#maw-upper-jaw" /></clipPath>
+          <linearGradient id="maw-ripple-ink">
+            <stop offset="0" stop-color="#8999a8" stop-opacity="0" />
+            <stop offset="0.5" stop-color="#8999a8" stop-opacity=".28" />
+            <stop offset="1" stop-color="#8999a8" stop-opacity="0" />
+          </linearGradient>
+          <path id="maw-ripple" d="M132 131 C196 106 230 129 279 152 S375 173 430 148" />
+        </defs>
+        <g class="public-site-loader__maw-upper">
+          <use class="public-site-loader__maw-jaw" href="#maw-upper-jaw" />
+          <g clip-path="url(#maw-surface)"><use class="maw-ripple-sheet" href="#maw-ripple" /></g>
+          <use class="public-site-loader__maw-fang-faces" href="#maw-fang-faces" />
+          <g class="maw-color-separation">
+            <use class="maw-chroma maw-chroma--red" href="#maw-upper-edge" />
+            <use class="maw-chroma maw-chroma--blue" href="#maw-upper-edge" />
+          </g>
+          <g class="public-site-loader__maw-glitch-blocks"></g>
+          <path class="public-site-loader__maw-scar public-site-loader__maw-scar--red" d="M154 183 160 242 M697 188 706 234 M836 184 840 242" />
+          <path class="public-site-loader__maw-scar public-site-loader__maw-scar--cyan" d="M221 183 227 222 M561 189 565 212 M765 183 773 222" />
+        </g>
+        <g class="public-site-loader__maw-lower">
+          <g transform="translate(0 600) scale(1 -1)">
+            <use class="public-site-loader__maw-jaw" href="#maw-upper-jaw" />
+            <g clip-path="url(#maw-surface)"><use class="maw-ripple-sheet" href="#maw-ripple" transform="translate(1000 0) scale(-1 1)" /></g>
+            <use class="public-site-loader__maw-fang-faces" href="#maw-fang-faces" />
+          </g>
+          <g class="maw-color-separation" transform="translate(0 600) scale(1 -1)">
+            <use class="maw-chroma maw-chroma--red" href="#maw-upper-edge" />
+            <use class="maw-chroma maw-chroma--blue" href="#maw-upper-edge" />
+          </g>
+          <g class="public-site-loader__maw-glitch-blocks" transform="translate(0 600) scale(1 -1)"></g>
+          <path class="public-site-loader__maw-scar public-site-loader__maw-scar--red" d="M154 183 160 242 M697 188 706 234 M836 184 840 242" transform="translate(0 600) scale(1 -1)" />
+          <path class="public-site-loader__maw-scar public-site-loader__maw-scar--cyan" d="M221 183 227 222 M561 189 565 212 M765 183 773 222" transform="translate(0 600) scale(1 -1)" />
+        </g>
+      </svg>
+
+      <footer class="public-site-loader__controls">
+        <button class="public-site-loader__sound" type="button" data-enabled="true" aria-label="静音" title="静音"><span>♫</span></button>
+        <button class="public-site-loader__skip" type="button" aria-label="长按跳到身份分流" aria-hidden="true" tabindex="-1"><span class="public-site-loader__skip-ring"><i></i></span><span>长按跳到身份分流</span></button>
+        <span class="public-site-loader__footer-note">身份校验 // <b>待命</b></span>
+      </footer>
+    </div>
+    <div id="preview-complete" class="echo-preview-complete" hidden><canvas aria-hidden="true"></canvas><p>回声档案 · DSH Go 工作台</p><h1 id="preview-role"></h1><p id="preview-record"></p><button type="button" onclick="location.reload()">重播动画</button></div>
+    <script type="module">
+import { initEchoRepair } from '/repair.js'
+import { animateRoleScene, playWorkbenchEntry, prepareRoleScenes, recordNumber, workbenches } from '/workbench.js'
+const { createPublicSiteLoader } = await import('/loader.js')
+const loader = createPublicSiteLoader()
+window.__publicSiteLoader = loader
+initEchoRepair(document.getElementById('public-site-loader'), loader)
+prepareRoleScenes()
+const notify = (type, role) => { if (window.parent !== window) window.parent.postMessage({ type, role }, '*') }
+notify('echo-archive:ready')
+if (window.parent !== window) {
+  const root = document.querySelector('#public-site-loader')
+  const repair = document.querySelector('#echo-repair')
+  const lightPhases = new Set(['collapse', 'safe', 'safe-form', 'white-pause', 'return', 'return-handoff', 'authorization'])
+  let previousTone
+  function syncCaption() {
+    const light = lightPhases.has(root.dataset.phase) || (root.dataset.skipped === 'true' && !repair.hidden)
+      || root.dataset.state === 'whiteout'
+    const tone = light ? 'light' : 'dark'
+    if (tone !== previousTone) {
+      previousTone = tone
+      notify('echo-archive:caption', tone)
+    }
+  }
+  const observer = new MutationObserver(syncCaption)
+  observer.observe(root, { attributes: true, attributeFilter: ['data-phase', 'data-skipped', 'data-state'] })
+  observer.observe(repair, { attributes: true, attributeFilter: ['hidden'] })
+  syncCaption()
+}
+function showPreview(role) {
+  const preview = document.getElementById('preview-complete')
+  const info = workbenches[role]
+  const origin = performance.now()
+  document.getElementById('preview-role').textContent = `${info.title} · ${info.name}`
+  document.getElementById('preview-record').textContent = recordNumber(role)
+  preview.hidden = false
+  animateRoleScene(preview.querySelector('canvas'), role, { origin })
+  playWorkbenchEntry(role, () => preview.querySelector('button').focus({ preventScroll: true }), { origin })
+  document.getElementById('public-site-loader')?.remove()
+}
+window.addEventListener('echo-archive:role', (event) => {
+  const role = event.detail?.role
+  if (!Object.hasOwn(workbenches, role)) return
+  showPreview(role)
+})
+window.addEventListener('echo-archive:finished', (event) => {
+  const role = event.detail?.role || 'listener'
+  showPreview(role)
+})
+window.addEventListener('keydown', (event) => { if (event.key === 'Escape') notify('echo-archive:cancel') })
+</script>
+    
+    <noscript><style>#public-site-loader{display:none!important}</style>此插件需要启用 JavaScript 才能播放。</noscript>
+  </body>
+</html>

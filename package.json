@@ -1,0 +1,45 @@
+{
+  "name": "dsh-echo-archive",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "web",
+    "src",
+    "server.mjs",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "description": "DSH Echo Archive: photographed deep space and session migration animation.",
+  "scripts": {
+    "build": "esbuild src/client.js --bundle --format=iife --loader:.css=text --outfile=lib/client.js",
+    "dev": "node server.mjs",
+    "check": "node --check server.mjs && node --check web/loader.js && node --check web/launch.js && node --check web/cinematic-field.js && node --check web/repair.js && node --check web/workbench.js && node --check web/astro-scene.js && node --check src/client.js && node --check src/workbench-switch.js && node --check lib/index.js && node --check lib/client.js"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-settings-general"
+      ],
+      "platform": "web"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

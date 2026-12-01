@@ -330,6 +330,33 @@ function seedGlassShards(root) {
         svg.append(shard);
     });
 }
+function seedMawGlitches(root) {
+    const layers = root.querySelectorAll('.public-site-loader__maw-glitch-blocks');
+    const anchors = [117, 183, 256, 315, 384, 499, 579, 644, 708, 780, 875];
+    layers.forEach((layer, side) => {
+        const random = makeRandom(500024 + side * 137);
+        anchors.forEach((anchor, index) => {
+            const cluster = document.createElementNS(svgNamespace, 'g');
+            cluster.classList.add('maw-glitch-cluster');
+            cluster.style.setProperty('--cluster-delay', `${-((index * 173 + side * 281) % 1100)}ms`);
+            for (const color of ['black', 'red', 'blue', 'purple']) {
+                const shape = document.createElementNS(svgNamespace, 'path');
+                shape.classList.add('maw-block', `maw-block--${color}`);
+                const blocks = [];
+                for (let block = 0; block < 4; block++) {
+                    const x = Math.round(anchor + (random() - 0.5) * 43);
+                    const y = Math.round(159 + (index % 3) * 17 + (random() - 0.5) * 50);
+                    const width = Math.round((block % 3 ? 5 : 22) + random() * 28);
+                    const height = Math.round((block % 3 ? 6 : 2) + random() * 9);
+                    blocks.push(`M${x} ${y}h${width}v${height}h-${width}Z`);
+                }
+                shape.setAttribute('d', blocks.join(''));
+                cluster.append(shape);
+            }
+            layer.append(cluster);
+        });
+    });
+}
 function seedOpeningStatic(root) {
     const layer = root.querySelector('.public-site-loader__opening-static');
     if (!layer)
@@ -1404,6 +1431,7 @@ export function createPublicSiteLoader() {
     const root = foundRoot;
     const shards = createSealShards(root);
     seedGlassShards(root);
+    seedMawGlitches(root);
     seedOpeningStatic(root);
     const canvas = root.querySelector('.public-site-loader__field');
     const drawField = canvas ? createCinematicField(canvas, root) : () => { };

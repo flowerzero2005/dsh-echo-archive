@@ -277,20 +277,41 @@
       <svg class="public-site-loader__shadow-maw" viewBox="44 0 912 600" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <path id="maw-upper-jaw" d="M64 154 C82 153 89 157 100 188 Q116 149 138 160 L160 242 Q176 165 200 170 L227 222 Q243 168 267 172 L294 234 Q313 173 340 177 L365 220 Q387 175 410 181 L435 212 Q466 178 500 216 Q534 178 565 212 L590 181 Q613 175 635 220 L660 177 Q687 173 706 234 L733 172 Q757 168 773 222 L800 170 Q824 165 840 242 L862 160 Q884 149 900 188 C911 157 918 153 936 154 L936 50 Q500 70 64 50Z" />
+          <path id="maw-upper-edge" d="M64 154 C82 153 89 157 100 188 Q116 149 138 160 L160 242 Q176 165 200 170 L227 222 Q243 168 267 172 L294 234 Q313 173 340 177 L365 220 Q387 175 410 181 L435 212 Q466 178 500 216 Q534 178 565 212 L590 181 Q613 175 635 220 L660 177 Q687 173 706 234 L733 172 Q757 168 773 222 L800 170 Q824 165 840 242 L862 160 Q884 149 900 188 C911 157 918 153 936 154" />
+          <path id="maw-fang-faces" d="M138 160 Q158 164 178 167 Q165 190 160 242 Q151 192 138 160Z M267 172 Q291 176 315 177 Q300 198 294 234 Q285 198 267 172Z M660 177 Q684 176 706 172 Q718 196 706 234 Q699 199 683 181Z M822 167 Q842 164 862 160 Q849 190 840 242 Q835 190 822 167Z" />
+          <clipPath id="maw-surface"><use href="#maw-upper-jaw" /></clipPath>
+          <linearGradient id="maw-ripple-ink">
+            <stop offset="0" stop-color="#8999a8" stop-opacity="0" />
+            <stop offset="0.5" stop-color="#8999a8" stop-opacity=".28" />
+            <stop offset="1" stop-color="#8999a8" stop-opacity="0" />
+          </linearGradient>
+          <path id="maw-ripple" d="M132 131 C196 106 230 129 279 152 S375 173 430 148" />
         </defs>
         <g class="public-site-loader__maw-upper">
           <use class="public-site-loader__maw-jaw" href="#maw-upper-jaw" />
-          <g class="public-site-loader__maw-fault">
-            <path d="M143 175 151 181 155 198 M267 173 275 181 279 197 M419 191 424 193 430 202" />
-            <path d="M295 225 303 203 310 198 M653 186 659 179 676 177 M834 215 841 233 846 211" />
+          <g clip-path="url(#maw-surface)"><use class="maw-ripple-sheet" href="#maw-ripple" /></g>
+          <use class="public-site-loader__maw-fang-faces" href="#maw-fang-faces" />
+          <g class="maw-color-separation">
+            <use class="maw-chroma maw-chroma--red" href="#maw-upper-edge" />
+            <use class="maw-chroma maw-chroma--blue" href="#maw-upper-edge" />
           </g>
+          <g class="public-site-loader__maw-glitch-blocks"></g>
+          <path class="public-site-loader__maw-scar public-site-loader__maw-scar--red" d="M154 183 160 242 M697 188 706 234 M836 184 840 242" />
+          <path class="public-site-loader__maw-scar public-site-loader__maw-scar--cyan" d="M221 183 227 222 M561 189 565 212 M765 183 773 222" />
         </g>
         <g class="public-site-loader__maw-lower">
-          <use class="public-site-loader__maw-jaw" href="#maw-upper-jaw" transform="translate(0 600) scale(1 -1)" />
-          <g class="public-site-loader__maw-fault" transform="translate(0 600) scale(1 -1)">
-            <path d="M218 204 228 218 235 200 M531 194 540 194 552 202 M797 177 802 172 817 172" />
-            <path d="M155 227 160 237 167 214 M705 224 714 203 722 202 M878 159 890 169 895 178" />
+          <g transform="translate(0 600) scale(1 -1)">
+            <use class="public-site-loader__maw-jaw" href="#maw-upper-jaw" />
+            <g clip-path="url(#maw-surface)"><use class="maw-ripple-sheet" href="#maw-ripple" transform="translate(1000 0) scale(-1 1)" /></g>
+            <use class="public-site-loader__maw-fang-faces" href="#maw-fang-faces" />
           </g>
+          <g class="maw-color-separation" transform="translate(0 600) scale(1 -1)">
+            <use class="maw-chroma maw-chroma--red" href="#maw-upper-edge" />
+            <use class="maw-chroma maw-chroma--blue" href="#maw-upper-edge" />
+          </g>
+          <g class="public-site-loader__maw-glitch-blocks" transform="translate(0 600) scale(1 -1)"></g>
+          <path class="public-site-loader__maw-scar public-site-loader__maw-scar--red" d="M154 183 160 242 M697 188 706 234 M836 184 840 242" transform="translate(0 600) scale(1 -1)" />
+          <path class="public-site-loader__maw-scar public-site-loader__maw-scar--cyan" d="M221 183 227 222 M561 189 565 212 M765 183 773 222" transform="translate(0 600) scale(1 -1)" />
         </g>
       </svg>
 

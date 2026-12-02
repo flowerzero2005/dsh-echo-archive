@@ -551,8 +551,8 @@ function createAudio(root) {
     const toggle = root.querySelector('.public-site-loader__sound');
     let context;
     let master;
-    let enabled = true;
-    let userInteracted = false;
+    let enabled = false;
+    let lastAudioTime = 0;
     let activeMusic;
     let introStarted = false;
     let typewriterStarted = false;
@@ -619,56 +619,63 @@ function createAudio(root) {
     let dWarningTimer;
     let clockAmbience;
     function assetUrl(name) {
-        return `/loader-audio/${assetFiles[name]}`;
+        return new URL(`./loader-audio/${assetFiles[name]}`, import.meta.url).href;
     }
     function prepareAsset(name) {
-        if (!enabled || preparedAudio.has(name))
+        if (!enabled || !context || preparedAudio.has(name))
             return;
-        const source = new Audio(assetUrl(name));
-        source.preload = 'auto';
-        source.load();
-        preparedAudio.set(name, source);
+        const audio = context;
+        const buffer = fetch(assetUrl(name))
+            .then(response => {
+                if (!response.ok) throw new Error('Audio asset unavailable');
+                return response.arrayBuffer();
+            })
+            .then(bytes => audio.decodeAudioData(bytes))
+            .catch(() => null);
+        preparedAudio.set(name, buffer);
+        if (preparedAudio.size > 9)
+            preparedAudio.delete(preparedAudio.keys().next().value);
     }
     function playAsset(name, volume = 0.5, rate = 1, loop = false, offset = 0) {
-        if (!enabled)
+        if (!enabled || !context || !master)
             return undefined;
-        const audio = ensureContext();
-        if (!audio || !master)
-            return undefined;
-        const source = preparedAudio.get(name) ?? new Audio(assetUrl(name));
-        preparedAudio.delete(name);
-        source.preload = 'auto';
-        let media;
-        try {
-            media = audio.createMediaElementSource(source);
-        }
-        catch {
-            return undefined;
-        }
+        prepareAsset(name);
+        const audio = context;
+        const buffer = preparedAudio.get(name);
+        const node = audio.createBufferSource();
         const gain = audio.createGain();
         gain.gain.value = Math.max(0, Math.min(1, volume));
-        media.connect(gain);
+        node.playbackRate.value = rate;
+        node.loop = loop;
+        node.connect(gain);
         gain.connect(master);
+        let started = false;
+        const release = () => {
+            if (!playingAudio.delete(source)) return;
+            if (started) {
+                started = false;
+                node.stop();
+            }
+            node.disconnect();
+            gain.disconnect();
+        };
+        const source = { name, node, release };
         audioGains.set(source, gain);
-        source.volume = 1;
-        source.playbackRate = rate;
-        source.loop = loop;
-        if (offset > 0) {
-            source.addEventListener('loadedmetadata', () => {
-                try {
-                    source.currentTime = Math.min(offset, source.duration || offset);
-                }
-                catch {
-                    // Metadata may not expose a seekable range for this asset.
-                }
-            }, { once: true });
-        }
         playingAudio.add(source);
-        void source.play().catch(() => { });
-        source.addEventListener('ended', () => {
-            playingAudio.delete(source);
-            source.remove();
-        }, { once: true });
+        node.onended = release;
+        const requestedAt = audio.currentTime;
+        void buffer.then(decoded => {
+            if (!playingAudio.has(source)) return;
+            if (!decoded) {
+                release();
+                return;
+            }
+            const elapsed = (audio.currentTime - requestedAt) * rate;
+            const start = offset + Math.min(elapsed, loop ? Infinity : 0.15);
+            node.buffer = decoded;
+            started = true;
+            node.start(0, loop ? start % decoded.duration : Math.min(start, decoded.duration));
+        });
         return source;
     }
     function fadeOut(source, duration = 600) {
@@ -681,8 +688,7 @@ function createAudio(root) {
         gain.gain.cancelScheduledValues(now);
         gain.gain.setTargetAtTime(0, now, Math.max(0.04, duration / 3000));
         window.setTimeout(() => {
-            source.pause();
-            playingAudio.delete(source);
+            source.release();
         }, duration);
     }
     function stopDWarning() {
@@ -705,76 +711,31 @@ function createAudio(root) {
         gain.gain.linearRampToValueAtTime(target, now + duration / 1000);
     }
     function playMusic(name, volume, loop = true, offset = 0) {
-        if (!enabled)
+        if (!enabled || activeMusic?.name === name)
             return;
-        if (activeMusic?.dataset.asset === name)
+        const next = playAsset(name, 0, 1, loop, offset);
+        if (!next)
             return;
-        const audio = ensureContext();
-        if (!audio || !master)
-            return;
-        const previous = activeMusic;
-        const next = preparedAudio.get(name) ?? new Audio(assetUrl(name));
-        preparedAudio.delete(name);
-        next.dataset.asset = name;
-        next.loop = loop;
-        next.preload = 'auto';
-        let media;
-        try {
-            media = audio.createMediaElementSource(next);
-        }
-        catch {
-            return;
-        }
-        const previousVolume = previous ? audioGains.get(previous)?.gain.value ?? 0 : 0;
-        const gain = audio.createGain();
-        gain.gain.value = 0;
-        media.connect(gain);
-        gain.connect(master);
+        fadeOut(activeMusic, 520);
         activeMusic = next;
-        audioGains.set(next, gain);
-        next.volume = 1;
-        playingAudio.add(next);
-        next.addEventListener('ended', () => playingAudio.delete(next), { once: true });
-        if (offset > 0) {
-            next.addEventListener('loadedmetadata', () => {
-                try {
-                    next.currentTime = Math.min(offset, next.duration || offset);
-                }
-                catch {
-                    // Metadata may not expose a seekable range for this asset.
-                }
-            }, { once: true });
-        }
-        void next.play().catch(() => { });
-        const startedAt = performance.now();
-        const fade = (now) => {
-            const progress = clamp((now - startedAt) / 520, 0, 1);
-            const nextGain = audioGains.get(next);
-            if (nextGain)
-                nextGain.gain.value = volume * progress;
-            if (previous) {
-                const previousGain = audioGains.get(previous);
-                if (previousGain)
-                    previousGain.gain.value = previousVolume * (1 - progress);
-                if (progress >= 1) {
-                    previous.pause();
-                    playingAudio.delete(previous);
-                }
-            }
-            if (progress < 1 && enabled)
-                window.requestAnimationFrame(fade);
-        };
-        window.requestAnimationFrame(fade);
+        fadeIn(next, volume, 520);
     }
     function syncTime(time) {
+        lastAudioTime = time;
         if (!enabled)
             return;
+        if (time >= 15.5 && time < 18.1)
+            prepareAsset('reels');
+        if (time >= 22.5 && time < 25)
+            prepareAsset('reelBed');
         if (time >= 34 && time < 36.8)
             prepareAsset('lock');
         if (time >= 35 && time < 37.35) {
             prepareAsset('power');
             prepareAsset('pressure');
         }
+        if (time >= 42 && time < 44.6)
+            prepareAsset('breachBed');
         if (time >= 44.6 && time < 65.5)
             prepareAsset('safeBed');
         if (time >= 49.2 && time < 55.8) {
@@ -841,7 +802,7 @@ function createAudio(root) {
         }
         if (clockAmbience && time >= 59.3 && time < 65.5) {
             const pressure = clamp((time - 59.3) / 6.2, 0, 1);
-            clockAmbience.playbackRate = 1 + pressure * 1.05;
+            clockAmbience.node.playbackRate.value = 1 + pressure * 1.05;
             audioGains.get(clockAmbience)?.gain.setTargetAtTime(0.12 + pressure * 0.2, context?.currentTime ?? 0, 0.1);
         }
     }
@@ -850,7 +811,7 @@ function createAudio(root) {
             const AudioContextConstructor = window.AudioContext;
             if (!AudioContextConstructor)
                 return undefined;
-            context = new AudioContextConstructor();
+            context = new AudioContextConstructor({ sampleRate: 24000 });
             master = context.createGain();
             master.gain.value = 0;
             const compressor = context.createDynamicsCompressor();
@@ -874,15 +835,14 @@ function createAudio(root) {
         if (!audio || !master)
             return;
         enabled = value;
-        void audio.resume();
+        if (enabled) void audio.resume().catch(() => {});
         master.gain.cancelScheduledValues(audio.currentTime);
         master.gain.setTargetAtTime(enabled ? 0.8 : 0, audio.currentTime, 0.08);
         if (!enabled) {
             silenceRepairAudio(.04);
             stopDWarning();
             playingAudio.forEach((source) => {
-                source.pause();
-                source.currentTime = 0;
+                source.release();
             });
             playingAudio.clear();
             activeMusic = undefined;
@@ -892,9 +852,7 @@ function createAudio(root) {
             typewriterStarted = false;
             introTypewriter = undefined;
         }
-        else if (activeMusic) {
-            void activeMusic.play().catch(() => { });
-        }
+        else syncTime(lastAudioTime);
         setToggleState();
     }
     function silenceRepairAudio(fade) {
@@ -1142,8 +1100,7 @@ function createAudio(root) {
         const audio = playAsset('typewriter', 0.17, 1.55);
         if (audio) {
             window.setTimeout(() => {
-                audio.pause();
-                playingAudio.delete(audio);
+                audio.release();
             }, 180);
         }
     }
@@ -1167,23 +1124,14 @@ function createAudio(root) {
             const gain = audioGains.get(source);
             gain?.gain.setTargetAtTime(0, now, duration / 6000);
             window.setTimeout(() => {
-                source.pause();
-                playingAudio.delete(source);
+                source.release();
             }, duration);
         });
     }
     toggle?.addEventListener('click', () => {
-        userInteracted = true;
         setEnabled(!enabled);
     });
-    root.addEventListener('pointerdown', (event) => {
-        if (userInteracted || event.target.closest('.public-site-loader__sound'))
-            return;
-        userInteracted = true;
-        setEnabled(true);
-    });
     setToggleState();
-    window.requestIdleCallback?.(() => ensureContext(), { timeout: 1500 });
     return {
         playCue,
         playOutcome,
@@ -1204,7 +1152,6 @@ function createAudio(root) {
         syncTime,
         syncRiskLevel,
         get enabled() { return enabled; },
-        get userInteracted() { return userInteracted; },
     };
 }
 function seedScanLines(root) {
@@ -1478,7 +1425,6 @@ export function createPublicSiteLoader() {
     }
     const skipButton = root.querySelector('.public-site-loader__skip');
     const containmentBar = root.querySelector('.public-site-loader__progress');
-    const startButton = root.querySelector('.public-site-loader__start');
     const authButton = root.querySelector('.public-site-loader__authenticate');
     const authTitle = root.querySelector('.public-site-loader__authorization-title');
     const authStepLabel = root.querySelector('.public-site-loader__authorization-step');
@@ -1532,7 +1478,6 @@ export function createPublicSiteLoader() {
         }
     }
     let appReady = true;
-    let appFailed = false;
     let branchComplete = false;
     let branchStarted = false;
     let forcedAuth = false;
@@ -1655,7 +1600,7 @@ export function createPublicSiteLoader() {
         }
         if (time >= 3.2 && !openingLinesStarted.has('site')) {
             openingLinesStarted.add('site');
-            typeOpeningLine('site', `本机节点 · ${window.__ECHO?.sessions ?? 0} 条会话 · 已运行 ${window.__ECHO?.days ?? 0} 天`, 36);
+            typeOpeningLine('site', '本机节点 · 回程索引加载中', 36);
         }
         if (time >= 5.6 && !openingLinesStarted.has('welcome')) {
             openingLinesStarted.add('welcome');
@@ -2004,12 +1949,15 @@ export function createPublicSiteLoader() {
             skipHintTimer = undefined;
         }
         delete root.dataset.skipHintVisible;
-        skipButton?.setAttribute('aria-hidden', 'true');
-        if (skipButton)
-            skipButton.tabIndex = -1;
+        if (!skipIsAvailable()) {
+            skipButton?.setAttribute('aria-hidden', 'true');
+            if (skipButton) skipButton.tabIndex = -1;
+        }
     }
     function startHold(event) {
         if (!skipIsAvailable())
+            return;
+        if (event.target.closest('button, [role="slider"]') && !skipButton?.contains(event.target))
             return;
         if (event instanceof PointerEvent && (event.button !== 0 || !event.isPrimary))
             return;
@@ -2048,22 +1996,17 @@ export function createPublicSiteLoader() {
     const launchOrigin = performance.now();
     let openingAt = null;
     const reducedLaunch = matchMedia('(prefers-reduced-motion: reduce)');
-    startButton?.addEventListener('click', () => {
-        if (appFailed) {
-            window.location.reload();
-            return;
-        }
+    function start() {
         if (started)
             return;
         audio.setEnabled(true);
         started = true;
+        root.dataset.playback = 'active';
         absoluteStart = performance.now();
         openingAt = absoluteStart;
         startGate?.setAttribute('data-started', 'true');
         startFlash?.setAttribute('data-started', 'true');
-        if (startButton)
-            startButton.disabled = true;
-    });
+    }
     let lastContainmentCopy = '';
     let lastCalibrationValue = '';
     let lastContainmentPercent = '';
@@ -2162,8 +2105,13 @@ export function createPublicSiteLoader() {
             if (root.dataset.lockup !== lockup)
                 root.dataset.lockup = lockup;
             const skipAvailable = String(!skippedToRepair && storyTime >= 4 && storyTime < REPAIR_HOLD_TIME);
-            if (root.dataset.skipAvailable !== skipAvailable)
+            if (root.dataset.skipAvailable !== skipAvailable) {
                 root.dataset.skipAvailable = skipAvailable;
+                if (skipIsAvailable()) {
+                    skipButton?.removeAttribute('aria-hidden');
+                    if (skipButton) skipButton.tabIndex = 0;
+                } else hideSkipHint();
+            }
             const relay = storyTime >= RELAY_OCCLUSION;
             const signal = storyTime >= RELAY_LOSS ? 0
                 : Math.round(100 * (1 - clamp((storyTime - RELAY_OCCLUSION) / (RELAY_LOSS - RELAY_OCCLUSION), 0, 1) ** .61));
@@ -2314,7 +2262,7 @@ export function createPublicSiteLoader() {
         const fieldPhase = root.dataset.phase ?? '';
         const fieldHidden = fieldPhase === 'white-pause';
         const fieldStatic = fieldPhase === 'purged' || fieldPhase === 'authorization';
-        const fieldInterval = 1000 / (fieldPhase === 'return' || fieldPhase === 'return-handoff' ? 24 : 60);
+        const fieldInterval = 1000 / (fieldPhase === 'return' || fieldPhase === 'return-handoff' ? 24 : 40);
         if (!fieldHidden && (fieldPhase !== lastFieldPhase
             || (!fieldStatic && now + 1 >= nextFieldDraw))) {
             drawField(storyTime);
@@ -2330,7 +2278,6 @@ export function createPublicSiteLoader() {
     }
     function markAppReady() {
         appReady = true;
-        appFailed = false;
         if (branchComplete) {
             root.dataset.waiting = 'false';
             audio.fadeAndStop();
@@ -2341,16 +2288,12 @@ export function createPublicSiteLoader() {
     function markAppFailed() {
         if (appReady)
             return;
-        appFailed = true;
-        if (!started && startButton) {
-            startButton.innerHTML = '<span>重新启动</span><i>预览载入失败 · 点击重试</i>';
-            return;
-        }
         if (branchComplete)
             showSiteLoadError();
     }
     animationFrame = window.requestAnimationFrame(render);
     return {
+        start,
         updateRepairAudio: audio.updateRepairAudio,
         playRepairLock: audio.playRepairLock,
         completeRepair(role = 'listener') {

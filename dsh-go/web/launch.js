@@ -17,14 +17,16 @@ export function createLaunchRenderer(gate) {
   const back = background.getContext('2d')
   const front = flash.getContext('2d')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  const button = gate.querySelector('button')
+  const orbit = gate.querySelector('.echo-go-opening-orbit')
   let width = 0, height = 0, centerX = 0, centerY = 0
   function draw(now, opening = -1) {
     if (width !== gate.clientWidth || height !== gate.clientHeight) {
       width = background.width = flash.width = gate.clientWidth
       height = background.height = flash.height = gate.clientHeight
-      centerX = button.offsetLeft + button.offsetWidth / 2 + button.parentElement.offsetLeft
-      centerY = button.offsetTop + button.offsetHeight / 2 + button.parentElement.offsetTop
+      const gateRect = gate.getBoundingClientRect()
+      const orbitRect = orbit?.getBoundingClientRect()
+      centerX = orbitRect ? orbitRect.left - gateRect.left + orbitRect.width * .5 : width * .5
+      centerY = orbitRect ? orbitRect.top - gateRect.top + orbitRect.height * .5 : height * .5
     }
     if (reduced.matches && opening >= 0) return
     const t = reduced.matches ? 0 : now / 1000

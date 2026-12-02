@@ -3,26 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <title>DSH 智能中枢 · 回声档案</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="DSH 智能中枢启动：接续会话、恢复模型路由，选择你的工作台。">
     <meta name="theme-color" content="#030508" id="themeColor" />
-    <link rel="icon" href="/relay-mark.svg" type="image/svg+xml">
+    <link rel="icon" href="./relay-mark.svg" type="image/svg+xml">
     <style>
       #public-site-loader { position: fixed; inset: 0; z-index: 9999; background: #030508; }
       #public-site-loader .public-site-loader__start-gate { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; background: #030508; }
-      #public-site-loader .public-site-loader__start { display: grid; gap: 9px; min-width: 168px; padding: 16px 24px; border: 1px solid #45666e; color: #b4d1d8; background: transparent; font: 600 17px/1 Consolas, monospace; letter-spacing: .22em; cursor: pointer; opacity: 0; }
-      #public-site-loader .public-site-loader__start i { color: #688389; font: 9px/1.2 Consolas, monospace; letter-spacing: .1em; }
     </style>
   <meta name="echo-archive-version" content="1.0.0">
   <meta name="echo-archive-workbenches" content="4">
-<link rel="stylesheet" href="/loader.css">
-<link rel="stylesheet" href="/v9.css">
-<link rel="stylesheet" href="/v10.css">
-<link rel="stylesheet" href="/v11.css">
-<link rel="stylesheet" href="/v12.css">
-<link rel="stylesheet" href="/workbench.css">
-<link rel="stylesheet" href="/launch.css">
-<link rel="stylesheet" href="/go.css">
+<link rel="stylesheet" href="./loader.css">
+<link rel="stylesheet" href="./v9.css">
+<link rel="stylesheet" href="./v10.css">
+<link rel="stylesheet" href="./v11.css">
+<link rel="stylesheet" href="./v12.css">
+<link rel="stylesheet" href="./workbench.css">
+<link rel="stylesheet" href="./launch.css">
+<link rel="stylesheet" href="./go.css">
 </head>
   <body class="font-sans">
     <div id="app"></div>
@@ -40,15 +38,12 @@
         <div class="echo-launch__shutters" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div class="echo-launch">
           <span class="echo-launch__name">DSH 智能中枢</span>
-          <button class="public-site-loader__start" type="button" aria-describedby="gate-sub">
-            <span class="echo-launch__ring" aria-hidden="true"></span>
-            <span class="echo-launch__orb" aria-hidden="true"></span>
-            <span class="echo-launch__label">启动中枢</span>
+          <button class="echo-go-opening-action" type="button" disabled>
+            <span class="echo-go-opening-orbit" aria-hidden="true"><i></i></span>
+            <span class="echo-go-opening-copy">启动中枢</span>
           </button>
-          <i id="gate-sub">接续本机会话</i>
         </div>
       </div>
-      <script>if (new URLSearchParams(location.search).get('host') === 'dshgo') document.documentElement.dataset.dshGo = ''</script>
       <canvas class="public-site-loader__start-flash" aria-hidden="true"></canvas>
       <canvas class="public-site-loader__field" aria-hidden="true"></canvas>
       <div class="public-site-loader__vignette" aria-hidden="true"></div>
@@ -238,7 +233,7 @@
             <span class="public-site-loader__restoration-spark" style="--from-x:171px;--from-y:-42px;--spark-delay:380ms"></span>
             <span class="public-site-loader__restoration-ripple"></span>
             <span class="public-site-loader__restoration-ripple public-site-loader__restoration-ripple--outer"></span>
-            <div class="public-site-loader__restoration-logo"><img class="public-site-loader__void-mark" src="/relay-mark.svg" alt="" width="44" height="44"></div>
+            <div class="public-site-loader__restoration-logo"><img class="public-site-loader__void-mark" src="./relay-mark.svg" alt="" width="44" height="44"></div>
           </div>
           <div class="public-site-loader__void-stamp" aria-hidden="true"><b>DSH 中枢 · 接续协议恢复</b><small>24:00 / 会话与模型路由已重连 · 工作台待确认</small><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="public-site-loader__restoration-copy" aria-live="polite">
@@ -317,63 +312,34 @@
       </svg>
 
       <footer class="public-site-loader__controls">
-        <button class="public-site-loader__sound" type="button" data-enabled="true" aria-label="静音" title="静音"><span>♫</span></button>
+        <button class="public-site-loader__sound" type="button" data-enabled="false" aria-label="开启声音" title="开启声音"><span>声音</span></button>
         <button class="public-site-loader__skip" type="button" aria-label="长按跳到身份分流" aria-hidden="true" tabindex="-1"><span class="public-site-loader__skip-ring"><i></i></span><span>长按跳到身份分流</span></button>
         <span class="public-site-loader__footer-note">身份校验 // <b>待命</b></span>
       </footer>
     </div>
-    <div id="preview-complete" class="echo-preview-complete" hidden><canvas aria-hidden="true"></canvas><p>回声档案 · DSH Go 工作台</p><h1 id="preview-role"></h1><p id="preview-record"></p><button type="button" onclick="location.reload()">重播动画</button></div>
-    <script type="module">
-import { initEchoRepair } from '/repair.js'
-import { animateRoleScene, playWorkbenchEntry, prepareRoleScenes, recordNumber, workbenches } from '/workbench.js'
-const { createPublicSiteLoader } = await import('/loader.js')
-const loader = createPublicSiteLoader()
-window.__publicSiteLoader = loader
-initEchoRepair(document.getElementById('public-site-loader'), loader)
-prepareRoleScenes()
-const notify = (type, role) => { if (window.parent !== window) window.parent.postMessage({ type, role }, '*') }
-notify('echo-archive:ready')
-if (window.parent !== window) {
-  const root = document.querySelector('#public-site-loader')
-  const repair = document.querySelector('#echo-repair')
-  const lightPhases = new Set(['collapse', 'safe', 'safe-form', 'white-pause', 'return', 'return-handoff', 'authorization'])
-  let previousTone
-  function syncCaption() {
-    const light = lightPhases.has(root.dataset.phase) || (root.dataset.skipped === 'true' && !repair.hidden)
-      || root.dataset.state === 'whiteout'
-    const tone = light ? 'light' : 'dark'
-    if (tone !== previousTone) {
-      previousTone = tone
-      notify('echo-archive:caption', tone)
-    }
-  }
-  const observer = new MutationObserver(syncCaption)
-  observer.observe(root, { attributes: true, attributeFilter: ['data-phase', 'data-skipped', 'data-state'] })
-  observer.observe(repair, { attributes: true, attributeFilter: ['hidden'] })
-  syncCaption()
-}
-function showPreview(role) {
-  const preview = document.getElementById('preview-complete')
-  const info = workbenches[role]
-  const origin = performance.now()
-  document.getElementById('preview-role').textContent = `${info.title} · ${info.name}`
-  document.getElementById('preview-record').textContent = recordNumber(role)
-  preview.hidden = false
-  animateRoleScene(preview.querySelector('canvas'), role, { origin })
-  playWorkbenchEntry(role, () => preview.querySelector('button').focus({ preventScroll: true }), { origin })
-  document.getElementById('public-site-loader')?.remove()
-}
-window.addEventListener('echo-archive:role', (event) => {
-  const role = event.detail?.role
-  if (!Object.hasOwn(workbenches, role)) return
-  showPreview(role)
-})
-window.addEventListener('echo-archive:finished', (event) => {
-  const role = event.detail?.role || 'listener'
-  showPreview(role)
-})
-window.addEventListener('keydown', (event) => { if (event.key === 'Escape') notify('echo-archive:cancel') })
-</script>
+    <button id="echo-go-exit" type="button">退出</button>
+    <main id="echo-go-workbench" class="echo-go-workbench" hidden>
+      <canvas aria-hidden="true"></canvas>
+      <div class="echo-go-workbench__body">
+        <header class="echo-go-workbench__status">
+          <span data-workbench-role></span>
+          <h1 tabindex="-1"></h1>
+          <p data-workbench-record></p>
+        </header>
+        <section class="echo-go-workbench__controls" aria-labelledby="echo-go-controls-title">
+          <h2 id="echo-go-controls-title">工作台设置</h2>
+          <div class="echo-go-workbench__roles" role="group" aria-label="切换身份">
+            <button data-select-role="listener" aria-pressed="false" type="button"><i aria-hidden="true"></i>观测员</button>
+            <button data-select-role="navigator" aria-pressed="false" type="button"><i aria-hidden="true"></i>领航员</button>
+            <button data-select-role="weaver" aria-pressed="false" type="button"><i aria-hidden="true"></i>构筑员</button>
+          </div>
+          <label class="echo-go-workbench__quiet"><input data-quiet type="checkbox">静止背景</label>
+          <button data-replay type="button">重播回声档案</button>
+        </section>
+        <p class="echo-go-workbench__credit"></p>
+      </div>
+    </main>
+    <script src="./go.js" type="module"></script>
     
     <noscript><style>#public-site-loader{display:none!important}</style>此插件需要启用 JavaScript 才能播放。</noscript>
   </body>

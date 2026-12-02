@@ -453,7 +453,8 @@ export function paintSky(ctx, role, width, height, time, progress, light, motion
   const land = ease(.56, .91, progress)
   const shotWeight = ease(.02, .18, progress)
   const unit = Math.min(width, height)
-  const target = role === 'listener' ? .86 : role === 'navigator' ? .89 : .80
+  const portrait = height > width * 1.14
+  const target = role === 'listener' ? (portrait ? .70 : .86) : role === 'navigator' ? (portrait ? .66 : .89) : .80
   const x = width * (.53 + (target - .53) * land)
   const y = height * (.43 + (role === 'weaver' ? .22 : role === 'navigator' ? -.16 : -.025) * land)
   const push = ease(.21, .60, progress) * (1 - ease(.63, .94, progress))

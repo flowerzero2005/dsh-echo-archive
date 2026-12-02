@@ -17,6 +17,6 @@
   },
   "engines": { "dsh": ">=0.2.2-rc.1 <0.3.0-0" },
   "scripts": {
-    "check": "node --check lib/index.js && node --check lib/client.js && node --check server.mjs && node --check web/loader.js && node --check web/repair.js"
+    "check": "node --check lib/index.js && node --check lib/client.js && node --check server.mjs && node --check web/loader.js && node --check web/repair.js && node --check web/go.js && node --check web/cinematic-field.js && node --check web/workbench.js && node --check web/chat-workbench.js && node --check web/workbench-switch.js"
   }
 }

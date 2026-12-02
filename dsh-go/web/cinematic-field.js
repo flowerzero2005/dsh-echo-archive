@@ -1210,7 +1210,7 @@ export function createCinematicField(canvas, root) {
   const drawVortexWarp = createVortexWarp();
   const sunFragments = debris.slice(0,18);
   return function draw(time, ambientOnly = false) {
-    const nextRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const nextRatio = Math.min(window.devicePixelRatio || 1, 1.35, Math.sqrt(900000 / (nextWidth * nextHeight)));
     if (nextWidth !== width || nextHeight !== height || nextRatio !== pixelRatio) {
       width = nextWidth; height = nextHeight; pixelRatio = nextRatio;
       canvas.width = Math.round(width * pixelRatio);
@@ -1255,6 +1255,9 @@ export function createCinematicField(canvas, root) {
     drawDistantSun(context, width, height, ambientOnly ? 0 : time, sunFragments);
     if (ambientOnly) return;
     const unit = Math.min(width, height);
+    const portrait = height > width * 1.14;
+    const jupiterEdge = portrait ? .12 : -.09;
+    const jupiterHeight = portrait ? .32 : .38;
 
     // One restrained, fading orbital arc gives the journey scale without UI glyphs.
     context.save();
@@ -1271,15 +1274,15 @@ export function createCinematicField(canvas, root) {
     const jupiterOut = 1 - smooth(42.4, 47.2, time);
     const exchangeGap = smooth(16, 24.9, time) * (1 - smooth(36.9, 44, time));
     const [jupiterX, jupiterY, jupiterScale] = project(
-      width * (-.47 + .38 * jupiterIn - .032 * exchangeGap) - width * .30 * smooth(38.7, 46.1, time),
-      height * (.38 + .025 * Math.sin(time * .13)), .18, camera, width, height,
+      width * (-.47 + (jupiterEdge + .47) * jupiterIn - .032 * exchangeGap) - width * .30 * smooth(38.7, 46.1, time),
+      height * (jupiterHeight + .025 * Math.sin(time * .13)), .18, camera, width, height,
     );
     const jupiterR = unit * (.39 + .17 * jupiterIn) * (1 - smooth(39.5, 47, time) * .27) * jupiterScale;
     const earthTravel = smooth(37.35, 46, time);
-    const earthDistanceX = width * .10;
-    const earthDistanceY = -height * .07;
+    const earthDistanceX = width * (portrait ? .19 : .10);
+    const earthDistanceY = -height * (portrait ? .047 : .07);
     const [earthWorldX, earthWorldY, earthScale] = project(
-      width * (.495 + .017 * exchangeGap) + earthTravel * earthDistanceX,
+      width * (.495 + (portrait ? .105 : .017) * exchangeGap) + earthTravel * earthDistanceX,
       height * .50 + earthTravel * earthDistanceY, .38, camera, width, height,
     );
     const biteApproach = smooth(49.25, BITE_CONTACT, time);
@@ -1287,7 +1290,7 @@ export function createCinematicField(canvas, root) {
     const biteY = earthWorldY + (height * .5 - earthWorldY) * biteApproach * .92;
     const earthFall = smooth(54.05, 58.75, time);
     const [earthX, earthY, earthShrink] = fallIntoVortex(biteX,biteY,width,height,earthFall);
-    const earthRadius = unit * (.166 - earthTravel * .018) * earthScale;
+    const earthRadius = unit * ((portrait ? .205 : .166) - earthTravel * .018) * earthScale;
     const earthR = earthRadius * earthShrink;
     const tidalAngle = Math.atan2(jupiterY - earthY, jupiterX - earthX);
     const earth = { x: earthX, y: earthY, radius: earthR };
@@ -1301,7 +1304,7 @@ export function createCinematicField(canvas, root) {
     if (saturnIn * saturnOut > .001) {
       const approach = smooth(36.4, 44.5, time);
       const ringFlyby = approach * (1 - .50 * smooth(44.5, 47.9, time));
-      const [worldX, worldY, scale] = project(width * (1.10 + .59 * (1 - approach)), height * (1.16 - .27 * ringFlyby),
+      const [worldX, worldY, scale] = project(width * ((portrait ? 1.02 : 1.10) + .59 * (1 - approach)), height * ((portrait ? 1.03 : 1.16) - .27 * ringFlyby),
         .82, camera, width, height);
       const saturnFall = smooth(53.35, VOID_TIME, time);
       const [sx, sy] = fallIntoVortex(worldX,worldY,width,height,saturnFall);

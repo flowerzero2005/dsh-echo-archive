@@ -30,7 +30,7 @@
   height: 38px;
   overflow: hidden;
   font-size: 0;
-  background: url('/relay-mark.svg') center / contain no-repeat;
+  background: url('./relay-mark.svg') center / contain no-repeat;
   filter: none;
 }
 .public-site-loader__opening-progress,

@@ -151,7 +151,9 @@ export function initEchoRepair(root, loader) {
   function animatePull(now) {
     frame = 0
     if (completed) return
-    const dt = lastFrameAt ? Math.min(.05, (now - lastFrameAt) / 1000) : 0
+    // Low refresh rates can stretch the resistance, but a return from suspend
+    // must never finish the hold in a single frame.
+    const dt = lastFrameAt ? Math.min(.18, (now - lastFrameAt) / 1000) : 0
     lastFrameAt = now
     if (!dragging) {
       drawInterference(now, dt, false)

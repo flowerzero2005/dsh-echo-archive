@@ -18,7 +18,7 @@ export function recordNumber(role, stamp = new Date()) {
   return `DSH-${date}-${workbenches[role].code}-${pad(stamp.getHours())}${pad(stamp.getMinutes())}`
 }
 
-export function prepareRoleScenes(base = new URL('/assets/workbench/', location.href).href) {
+export function prepareRoleScenes(base = new URL('./assets/workbench/', import.meta.url).href) {
   prepareSky(base)
 }
 
@@ -27,7 +27,7 @@ export function createRoleScene(canvas, role) {
   let width = 0, height = 0
   return function draw(seconds, progress = 1, light = false, motion = true) {
     const visibleWidth = canvas.clientWidth, visibleHeight = canvas.clientHeight
-    const ratio = Math.min(devicePixelRatio || 1, 1.35, 1920 / Math.max(1, visibleWidth), 1440 / Math.max(1, visibleHeight))
+    const ratio = Math.min(devicePixelRatio || 1, 1.35, Math.sqrt(900000 / Math.max(1, visibleWidth * visibleHeight)))
     const nextWidth = Math.max(1, Math.round(visibleWidth * ratio))
     const nextHeight = Math.max(1, Math.round(visibleHeight * ratio))
     if (width !== nextWidth || height !== nextHeight) {
@@ -57,7 +57,7 @@ export function animateRoleScene(canvas, role, { entry, light, quiet, finish, co
   function draw(now) {
     const progress = entry && !motion.matches ? clamp((now - origin) / ENTRY_SCENE_MS) : 1
     const silent = quiet?.() || motion.matches
-    if ((motion.matches || now >= coveredUntil) && now - last >= (silent && !entry ? 240 : 15)) {
+    if ((motion.matches || now >= coveredUntil) && now - last >= (silent && !entry ? 240 : 24)) {
       render(silent ? 0 : Math.max(0, (now - origin) / 1000), progress, light?.(), !silent)
       last = now
     }

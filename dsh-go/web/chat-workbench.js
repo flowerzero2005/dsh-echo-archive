@@ -3,6 +3,7 @@ import { playWorkbenchSwitch } from './workbench-switch.js'
 
 const roleKey = 'echo-archive:go-chat-role'
 const motionKey = 'echo-archive:go-chat-motion'
+const darkThemeId = 'echo-archive-go-dark'
 const roleMarks = {
   listener: '<path d="M1.8 12c5.4-7.9 14.8-7.9 20.4 0-5.6 7.9-15 7.9-20.4 0Z"/><path opacity=".55" d="M5.6 6.6a9 9 0 0 1 12.8 0M5.6 17.4a9 9 0 0 0 12.8 0"/><circle cx="12" cy="12" r="3.1"/>',
   navigator: '<circle cx="12" cy="12" r="5.7"/><ellipse cx="12" cy="12" rx="10.8" ry="3.65" transform="rotate(-33 12 12)"/><path opacity=".62" d="M13.8 3.9a8.4 8.4 0 0 1 5.4 3.5M4.7 16.7a8.4 8.4 0 0 0 5.5 3.4"/>',
@@ -48,12 +49,13 @@ export async function loadChatWorkbench() {
   }))
 }
 
-export function attachChatWorkbench([themeCSS, entryCSS], replay) {
+export function attachChatWorkbench([themeCSS, entryCSS], replay, ctx) {
   const root = document.documentElement
   const decorations = new Set()
   const materials = { sand: 'star-sand.webp', helix: 'helix.webp', disc: 'black-hole.jpg', carina: 'carina.webp' }
   const style = document.createElement('style')
   let role, frame, canvas, stopScene, stopTransition, selectors, scheduled
+  let unregisterDark
   let quiet = false
   try {
     role = localStorage.getItem(roleKey)
@@ -183,6 +185,11 @@ export function attachChatWorkbench([themeCSS, entryCSS], replay) {
     sync()
   }
 
+  function syncAppearance() {
+    if (!role || ctx.theme.getTheme().preference !== 'system') return
+    ctx.theme.setTheme(darkThemeId)
+  }
+
   function setRole(next, origin) {
     role = next
     if (next) {
@@ -191,6 +198,13 @@ export function attachChatWorkbench([themeCSS, entryCSS], replay) {
     } else {
       delete root.dataset.echoRole
       root.style.removeProperty('--echo-brand-mark')
+    }
+    if (next) {
+      unregisterDark ??= ctx.theme.register({ id: darkThemeId, colorScheme: 'dark', tokens: {} })
+      syncAppearance()
+    } else {
+      unregisterDark?.()
+      unregisterDark = undefined
     }
     try {
       if (next) localStorage.setItem(roleKey, next)
@@ -220,6 +234,10 @@ export function attachChatWorkbench([themeCSS, entryCSS], replay) {
 
   refreshStyles()
   setRole(role)
+  const stopAppearance = ctx.on('theme/change', () => {
+    // Registration also emits a change. Let it finish before selecting the local palette.
+    if (unregisterDark) syncAppearance()
+  })
   const styles = new MutationObserver(refreshStyles)
   styles.observe(document.head, { childList: true })
   const dom = new MutationObserver(() => { scheduled ||= requestAnimationFrame(sync) })
@@ -235,6 +253,8 @@ export function attachChatWorkbench([themeCSS, entryCSS], replay) {
       }, { origin, onDark: covered })
     },
     dispose() {
+      stopAppearance()
+      unregisterDark?.()
       dom.disconnect()
       styles.disconnect()
       cancelAnimationFrame(scheduled)

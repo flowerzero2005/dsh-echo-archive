@@ -178,7 +178,7 @@ window.__ModuleLoader__.load({
           home ? h('button', { type: 'button', className: 'echo-workbench-trigger', onClick: dismiss }, '直接进入聊天') : null) : null)
     }
 
-    function WebHome() {
+    function WebHome({ themeContext }) {
       const [playing, setPlaying] = useState(false)
       const [transition, setTransition] = useState(false)
       const [covered, setCovered] = useState(false)
@@ -204,7 +204,7 @@ window.__ModuleLoader__.load({
         import('/echo-archive/chat-workbench.js').then(async module => {
           const styles = await module.loadChatWorkbench()
           if (!active) return
-          theme.current = module.attachChatWorkbench(styles, open)
+          theme.current = module.attachChatWorkbench(styles, open, themeContext)
           timer = setTimeout(startWhenReady, 950)
         }).catch(error => console.warn('[回声档案]', error.message))
         return () => {
@@ -213,7 +213,7 @@ window.__ModuleLoader__.load({
           theme.current?.dispose()
           theme.current = null
         }
-      }, [])
+      }, [themeContext])
       useLayoutEffect(() => {
         if (!playing) return
         const update = () => setCovered(hostDialogOpen())
@@ -241,7 +241,7 @@ window.__ModuleLoader__.load({
 
     return {
       name,
-      inject: ['slots'],
+      inject: ['slots', 'theme'],
       apply(ctx) {
         ctx.slots.inject('main', () => ctx.slots.register(
           { name: 'main', key: name, id: name, label: () => label }, () => h(Archive)))
@@ -249,7 +249,7 @@ window.__ModuleLoader__.load({
           { name: 'sidebar.panellist', id: name, label }, () => null))
         ctx.slots.inject('shell.overlay', () => ctx.slots.register(
           { name: 'shell.overlay', id: name + ':startup', order: 910, label: () => '回声档案启动中枢' },
-          () => typeof window.DshAppState?.postMessage === 'function' ? h(WebHome) : h(Archive, { overlay: true })))
+          () => typeof window.DshAppState?.postMessage === 'function' ? h(WebHome, { themeContext: ctx }) : h(Archive, { overlay: true })))
       },
     }
   },

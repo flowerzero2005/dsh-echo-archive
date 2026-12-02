@@ -842,9 +842,6 @@ html[data-echo-role="weaver"] .echo-composer-trace { animation-timing-function: 
 html[data-echo-role][data-echo-quiet] :is(.echo-composer-ambience i,.echo-side-instruments i),
 html[data-echo-role][data-echo-quiet] .echo-side-instruments::before { animation: none; }
 html[data-echo-role][data-echo-quiet] .echo-composer-rail { opacity: .47; }
-@media (prefers-reduced-transparency: reduce) {
-  html[data-echo-role] .echo-composer-ambience { display: none; }
-}
 html[data-echo-role="navigator"] [data-composer-card] :--echo-modes {
   border-top: 1px solid var(--echo-faint);
   background: linear-gradient(90deg,transparent, color-mix(in srgb,var(--echo-accent) 8%,transparent) 80%,transparent);
@@ -926,8 +923,6 @@ html[data-echo-role][data-echo-quiet] :is(.echo-side-edge,.echo-side-meteor) { o
     background-color: var(--echo-sheet);
     backdrop-filter: none;
   }
-  html[data-echo-role] [data-composer-card]::before,
-  html[data-echo-role] [data-composer-card]::after { opacity: .35; animation: none; }
 }
 
 .echo-switch-relay,
